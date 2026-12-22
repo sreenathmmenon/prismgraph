@@ -1,0 +1,14 @@
+.venv
+.git
+__pycache__
+*.pyc
+*.csv
+*.zip
+*.sqlite*
+.env*
+/data
+/cache
+evals/audio_samples
+demo
+scripts/demo_video
+test_faces

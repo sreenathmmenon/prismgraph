@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PrismGraph — Review Queue, Self-Healing & Ops</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230c1a3a'/><circle cx='11' cy='16' r='5' fill='none' stroke='%23ffc21a' stroke-width='2.5'/><circle cx='21' cy='16' r='5' fill='none' stroke='%23ffc21a' stroke-width='2.5'/></svg>" />
+  <link rel="stylesheet" href="/static/css/tokens.css?v=4" />
+  <link rel="stylesheet" href="/static/css/app.css?v=4" />
+  <link rel="stylesheet" href="/static/css/polish.css?v=4" />
+  <link rel="stylesheet" href="/static/css/shop.css?v=4" />
+</head>
+<body class="view-shop">
+  <header class="topbar">
+    <a class="brand-mark" href="/">Prism<span>Graph</span></a>
+    <nav class="nav-links">
+      <a class="nav-link" href="/">Search</a>
+      <a class="nav-link" href="/proof.html">Proof</a>
+      <a class="nav-link" href="/architecture.html">Architecture</a>
+      <a class="nav-link" href="/trace.html">Trace</a>
+      <a class="nav-link active" href="/staff.html">Staff</a>
+      <a class="nav-link" href="/docs" target="_blank" rel="noopener">API</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <h1 style="margin:0; font-size:20px; color:var(--brand);">Review Queue &amp; Ops</h1>
+      <button type="button" id="refresh-staff-btn" class="btn-secondary">Refresh</button>
+    </div>
+
+    <!-- 1. Autonomous Closed-Loop Self-Healing -->
+    <section class="panel" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;">Autonomous Closed-Loop Self-Healing (0 → N Verified Recovery + 1-Click Rollback)</h2>
+          <p style="margin:2px 0 0; font-size:12px; color:var(--ink-muted);">6-stage post-deploy agent: dead-end candidate recall → distinct front/side SHA-256 evidence → independent quoted-data guard → staging regression gate → rollbackable graph-edge publish → verified auto-replay.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="run-self-heal-demo-btn" class="btn-primary" style="font-size:12px;">Run Fault-Injection Self-Heal (0 → N)</button>
+          <button type="button" id="rollback-self-heal-btn" class="btn-secondary hidden" style="font-size:12px;">1-Click Rollback</button>
+        </div>
+      </div>
+      <div id="self-heal-status" class="hidden" style="margin-bottom:8px;"></div>
+      <div id="self-heal-output" style="font-size:12.5px; color:var(--ink-muted);">Click "Run Fault-Injection Self-Heal" to prove live 0-hit dead-end recovery with staging gate &amp; 1-click rollback.</div>
+      <div id="self-heal-runs-list" style="margin-top:10px;"></div>
+    </section>
+
+    <!-- 2. Live Search Execution Flows & Latency Telemetry -->
+    <section class="panel" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;">Live Search Execution Flows &amp; Latency Telemetry</h2>
+          <p style="margin:2px 0 0; font-size:12px; color:var(--ink-muted);">Exact pipeline path, engine/model hit (Tier-0 Local vs. Bedrock Nova Micro/Lite), per-stage latency (ms), and cost for every search.</p>
+        </div>
+        <div id="flow-summary-pills" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+      </div>
+      <div id="staff-flows-list">Loading recent search flows...</div>
+    </section>
+
+    <!-- 3. Review Queue & Captured Regressions -->
+    <div class="grid-2" style="margin-bottom:14px;">
+      <section class="panel" style="margin-bottom:0;">
+        <h2>Review Queue</h2>
+        <div id="queue-status" class="hidden" style="margin-bottom:8px;"></div>
+        <div id="staff-queue-list">Loading...</div>
+      </section>
+
+      <section class="panel" style="margin-bottom:0;">
+        <h2>Captured Regressions</h2>
+        <div id="failures-status" class="hidden" style="margin-bottom:8px;"></div>
+        <div id="staff-failures-list">Loading...</div>
+      </section>
+    </div>
+
+    <!-- 4. Dynamic Marketing Campaign Router -->
+    <section class="panel" style="margin-bottom:14px;">
+      <h2>Dynamic Marketing Campaign Router (Zero-LLM Hot-Reload, 0 ms)</h2>
+      <div id="campaigns-list" style="margin-bottom:10px;">Loading campaigns...</div>
+      <form id="campaign-form" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input id="cmp-title" type="text" placeholder="Campaign title (e.g., Monsoon Run)" required style="padding:6px 10px; border:1px solid var(--border-strong); border-radius:6px; font-size:12.5px; min-width:190px;" />
+        <input id="cmp-aliases" type="text" placeholder="Aliases comma-separated (e.g., monsoon run, rain frames)" required style="padding:6px 10px; border:1px solid var(--border-strong); border-radius:6px; font-size:12.5px; flex:1; min-width:210px;" />
+        <input id="cmp-rewrite" type="text" placeholder="Curated filter query (e.g., light tr90 frame under 2000)" style="padding:6px 10px; border:1px solid var(--border-strong); border-radius:6px; font-size:12.5px; flex:1; min-width:210px;" />
+        <button type="submit" id="campaign-submit-btn" class="btn-primary" style="font-size:12.5px;">Register Live (0 ms)</button>
+      </form>
+      <div id="campaign-status" class="hidden" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- 5. Production Telemetry, Unmet Visual Demand & Event Pipeline -->
+    <section class="panel" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0;">Production Telemetry, Unmet Visual Demand &amp; Event Pipeline</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="test-sku-event-btn" class="btn-secondary" style="font-size:12px;">Simulate sku.upserted → Algolia Gate</button>
+          <a class="btn-ghost" href="/api/v1/ops/otel-spans" target="_blank" rel="noopener" style="font-size:12px;">OTel Spans JSON</a>
+          <a class="btn-ghost" href="/api/v1/ops/telemetry" target="_blank" rel="noopener" style="font-size:12px;">Ops Telemetry JSON</a>
+        </div>
+      </div>
+      <div id="ops-telemetry-strip" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">Loading telemetry...</div>
+      <div id="unmet-demand-box" style="font-size:12.5px; color:var(--ink-muted);"></div>
+      <div id="sku-event-result" class="code-block hidden" style="margin-top:8px; font-size:11px;"></div>
+    </section>
+
+    <!-- 6. API & Tag Feed -->
+    <section class="panel">
+      <h2>API &amp; Tag Feed</h2>
+      <div class="grid-2">
+        <div>
+          <div class="code-block" id="tag-feed-curl">curl -s "/api/v1/catalog/tags?limit=3"</div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn-secondary" href="/api/v1/catalog/tags?limit=20" target="_blank" rel="noopener">Tag Feed JSONL</a>
+            <a class="btn-secondary" href="/api/v1/catalog/tags?limit=10&format=algolia" target="_blank" rel="noopener">Algolia partialUpdateObjects</a>
+            <a class="btn-ghost" href="/docs" target="_blank" rel="noopener">OpenAPI /docs</a>
+          </div>
+        </div>
+        <div>
+          <div class="code-block" id="live-search-curl">curl -s -X POST /api/v1/search -H "Content-Type: application/json" -d '{"query":"transparent pastel frame between square and rectangle"}'</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/api.js?v=4"></script>
+  <script src="/static/js/staff.js?v=4"></script>
+  <script src="/static/js/viewmode.js?v=4"></script>
+</body>
+</html>

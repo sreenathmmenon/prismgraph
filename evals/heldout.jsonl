@@ -1,0 +1,12 @@
+{"id": "h01", "kind": "visual_nuance", "query": "crystal clear front acetate frame under 2500", "expected": {"status": "results", "min_results": 2, "max_price": 2500, "must_front_transparency": 0.42}}
+{"id": "h02", "kind": "visual_nuance", "query": "translucent keyhole bridge round frame", "expected": {"status": "results", "min_results": 1, "must_front_transparency": 0.42, "must_bridge": "keyhole"}}
+{"id": "h03", "kind": "visual_nuance", "query": "pastel blush pink full rim frame", "expected": {"status": "results", "min_results": 1, "must_pastel": 0.45}}
+{"id": "h04", "kind": "hybrid_shape", "query": "neither rectangle nor square medium acetate frame", "expected": {"status": "results", "min_results": 2, "hybrid_pair": ["rectangle", "square"]}}
+{"id": "h05", "kind": "hybrid_shape", "query": "between square and rectangle metal nose pad frame under 3000", "expected": {"status": "results", "min_results": 2, "max_price": 3000, "must_bridge": "nose_pad_metal", "hybrid_pair": ["rectangle", "square"]}}
+{"id": "h06", "kind": "hinglish", "query": "paradarshi halka chashma between square and rectangle under 3000", "expected": {"status": "results", "min_results": 1, "max_price": 3000, "must_front_transparency": 0.42}}
+{"id": "h07", "kind": "hinglish", "query": "gol rose gold metal chashma not black", "expected": {"status": "results", "min_results": 1, "avoid_color": "black"}}
+{"id": "h08", "kind": "face_fit", "query": "medium full rim under 2500 avoid black", "face_shape": "Square", "expected": {"status": "results", "min_results": 3, "max_price": 2500, "avoid_color": "black"}}
+{"id": "h09", "kind": "face_fit", "query": "medium full rim under 2500 avoid black", "face_shape": "Round", "expected": {"status": "results", "min_results": 3, "max_price": 2500, "avoid_color": "black"}}
+{"id": "h10", "kind": "bridge_feel", "query": "sculpted bridge acetate square under 2500", "expected": {"status": "results", "min_results": 2, "max_price": 2500, "must_bridge": "sculpted_acetate"}}
+{"id": "h11", "kind": "zero_match", "query": "transparent neon green cat eye under 350", "expected": {"status": "results", "max_results": 0, "relax_offered": true}}
+{"id": "h12", "kind": "zero_match", "query": "crystal titanium rimless double bridge under 400", "expected": {"status": "results", "max_results": 0, "relax_offered": true}}

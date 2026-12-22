@@ -1,0 +1,38 @@
+/* Single Design Token File — Remap Brand Palette Here */
+:root {
+  --bg: #f2f5fb;
+  --surface: #ffffff;
+  --surface-alt: #eef2fa;
+  --surface-dark: #0c1a3a;
+
+  --brand: #0c1a3a;
+  --brand-soft: #1d2f66;
+  --accent: #ffc21a;
+  --accent-dark: #2a4fe0;
+  --accent-tint: #e8edfd;
+
+  --ink: #0c1a3a;
+  --ink-muted: #48557a;
+  --ink-subtle: #7a86a6;
+  --border: #dde3f0;
+  --border-strong: #b4bed6;
+
+  --ok: #08875c;
+  --ok-bg: #e2f5ee;
+  --warn: #8a5a00;
+  --warn-bg: #fff2cc;
+  --danger: #cf3a22;
+  --danger-bg: #fdebe6;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 3px rgba(12, 26, 58, 0.06);
+  --shadow-md: 0 8px 24px rgba(12, 26, 58, 0.1);
+  --shadow-lg: 0 20px 48px rgba(12, 26, 58, 0.18);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}

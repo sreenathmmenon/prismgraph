@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PrismGraph — Step-by-Step Execution Trace</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230c1a3a'/><circle cx='11' cy='16' r='5' fill='none' stroke='%23ffc21a' stroke-width='2.5'/><circle cx='21' cy='16' r='5' fill='none' stroke='%23ffc21a' stroke-width='2.5'/></svg>" />
+  <link rel="stylesheet" href="/static/css/tokens.css?v=4" />
+  <link rel="stylesheet" href="/static/css/app.css?v=4" />
+  <link rel="stylesheet" href="/static/css/polish.css?v=4" />
+  <link rel="stylesheet" href="/static/css/shop.css?v=4" />
+</head>
+<body class="view-shop">
+  <header class="topbar">
+    <a class="brand-mark" href="/">Prism<span>Graph</span></a>
+    <nav class="nav-links">
+      <a class="nav-link" href="/">Search</a>
+      <a class="nav-link" href="/proof.html">Proof</a>
+      <a class="nav-link" href="/architecture.html">Architecture</a>
+      <a class="nav-link active" href="/trace.html">Trace</a>
+      <a class="nav-link" href="/staff.html">Staff</a>
+      <a class="nav-link" href="/docs" target="_blank" rel="noopener">API</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+      <div>
+        <h1 style="margin:0; font-size:20px; color:var(--brand);">Run Trace</h1>
+        <div id="trace-meta" class="mono" style="color:var(--ink-subtle); margin-top:2px;"></div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <select id="recent-runs-select" aria-label="Select recent trace run" style="padding:6px 10px; border:1px solid var(--border-strong); border-radius:6px; font-size:12.5px; min-width:240px;"></select>
+        <button type="button" id="load-trace-btn" class="btn-secondary">Load Trace</button>
+      </div>
+    </div>
+
+    <div id="trace-stats" class="stat-row"></div>
+    <section id="trace-timeline" class="panel hidden" aria-label="Pipeline stage timeline"></section>
+    <div id="trace-steps" class="panel"></div>
+  </main>
+
+  <script src="/static/js/api.js?v=4"></script>
+  <script src="/static/js/trace.js?v=4"></script>
+  <script src="/static/js/viewmode.js?v=4"></script>
+</body>
+</html>

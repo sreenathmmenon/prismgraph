@@ -1,0 +1,41 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Confidential catalog datasets & local caches (NEVER commit)
+*.csv
+*.xlsx
+*.xls
+*.zip
+*.wav
+/data/
+/cache/
+evals/audio_samples/
+evals/http_load_report.json
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+traces/
+reports/raw_*
+
+# OS & editors
+.DS_Store
+.vscode/
+.idea/
+
+# demo video working files
+demo/out/
+test_faces/

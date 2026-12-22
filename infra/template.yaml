@@ -1,0 +1,211 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  PrismGraph — Serverless production stack with private AES256 S3 trace/catalog
+  storage, DynamoDB conditional-locking + TTL state table, and containerized Lambda Function URL.
+
+Parameters:
+  Environment:
+    Type: String
+    Default: prod
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Deployment environment suffix.
+  ImageUri:
+    Type: String
+    Description: Full Amazon ECR container image URI built from the repository Dockerfile.
+  SpendCapInr:
+    Type: String
+    Default: "150.0"
+    Description: Hard runtime spend cap in INR enforced by RuntimeTelemetry.
+  BedrockVisionModel:
+    Type: String
+    Default: us.amazon.nova-lite-v1:0
+    Description: Amazon Bedrock vision model or inference profile ID.
+  BedrockGuardModel:
+    Type: String
+    Default: us.amazon.nova-micro-v1:0
+    Description: Amazon Bedrock small guard/router model or inference profile ID.
+  FunctionUrlAuthType:
+    Type: String
+    Default: NONE
+    AllowedValues:
+      - NONE
+      - AWS_IAM
+    Description: Lambda Function URL authentication mode.
+
+Resources:
+  TracesAndCatalogBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName:
+        Fn::Sub:
+          - "prismgraph-${Environment}-${AccountId}-${Region}"
+          - AccountId: !Ref AWS::AccountId
+            Region: !Ref AWS::Region
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireTracesAfter90Days
+            Prefix: traces/
+            Status: Enabled
+            ExpirationInDays: 90
+
+  TracesAndCatalogBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref TracesAndCatalogBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: EnforceTLSOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt TracesAndCatalogBucket.Arn
+              - !Sub "${TracesAndCatalogBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: false
+
+  StateTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "prismgraph-state-${Environment}"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl_epoch
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+
+  PrismGraphExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "prismgraph-lambda-exec-${Environment}-${AWS::Region}"
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+      Policies:
+        - PolicyName: PrismGraphLeastPrivilegeAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: S3TracesAndCatalogBucketAccess
+                Effect: Allow
+                Action:
+                  - s3:ListBucket
+                Resource:
+                  - !GetAtt TracesAndCatalogBucket.Arn
+              - Sid: S3TracesAndCatalogObjectAccess
+                Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource:
+                  - !Sub "${TracesAndCatalogBucket.Arn}/*"
+              - Sid: DynamoDBConditionalStateAccess
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                Resource:
+                  - !GetAtt StateTable.Arn
+              - Sid: BedrockModelInvokeAccess
+                Effect: Allow
+                Action:
+                  - bedrock:InvokeModel
+                  - bedrock:InvokeModelWithResponseStream
+                Resource:
+                  - !Sub "arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-*"
+                  - Fn::Sub:
+                      - "arn:${AWS::Partition}:bedrock:${Region}:${AccountId}:inference-profile/us.amazon.nova-*"
+                      - AccountId: !Ref AWS::AccountId
+                        Region: !Ref AWS::Region
+
+  PrismGraphFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "prismgraph-api-${Environment}"
+      PackageType: Image
+      ImageUri: !Ref ImageUri
+      Role: !GetAtt PrismGraphExecutionRole.Arn
+      MemorySize: 2048
+      Timeout: 30
+      Architectures:
+        - arm64
+      FunctionUrlConfig:
+        AuthType: !Ref FunctionUrlAuthType
+        Cors:
+          AllowOrigins:
+            - "*"
+          AllowMethods:
+            - GET
+            - POST
+            - OPTIONS
+          AllowHeaders:
+            - Content-Type
+            - Idempotency-Key
+            - X-Request-Id
+      Environment:
+        Variables:
+          PORT: "8005"
+          PRISM_PORT: "8005"
+          READINESS_CHECK_PATH: /health
+          PRISM_RUNTIME_DIR: /tmp/prismgraph_runtime
+          PRISM_LLM_PROVIDER: bedrock
+          PRISM_DYNAMODB_TABLE: !Ref StateTable
+          PRISM_TRACES_S3_PREFIX: !Sub "s3://${TracesAndCatalogBucket}/traces/"
+          PRISM_SPEND_CAP_INR: !Ref SpendCapInr
+          PRISM_BEDROCK_VISION_MODEL: !Ref BedrockVisionModel
+          PRISM_BEDROCK_GUARD_MODEL: !Ref BedrockGuardModel
+
+Outputs:
+  FunctionUrl:
+    Description: Public or IAM-protected HTTPS endpoint for PrismGraph Lambda Function URL
+    Value: !GetAtt PrismGraphFunctionUrl.FunctionUrl
+  StateTableName:
+    Description: DynamoDB table storing revision-locked carts and 24h TTL idempotency keys
+    Value: !Ref StateTable
+  TracesBucketName:
+    Description: Private AES256 S3 bucket for search traces and catalog artifacts
+    Value: !Ref TracesAndCatalogBucket
+  ExecutionRoleArn:
+    Description: Least-privilege IAM execution role ARN for PrismGraph Lambda
+    Value: !GetAtt PrismGraphExecutionRole.Arn
